@@ -154,7 +154,8 @@ bool QDSWithoutTimeGenerator::is_null(const std::string &column_name) {
 }
 
 bool QDSWithoutTimeGenerator::is_null(uint32_t column_index) {
-    return row_record_->get_field(column_index) == nullptr;
+    return row_record_->get_field(column_index - 1) == nullptr ||
+           row_record_->get_field(column_index - 1)->is_type(common::NULL_TYPE);
 }
 
 RowRecord *QDSWithoutTimeGenerator::get_row_record() { return row_record_; }
