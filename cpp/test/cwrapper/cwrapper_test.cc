@@ -151,7 +151,8 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
         const char* ret_char =
             tsfile_result_set_get_value_by_index_string(result, 2);
         EXPECT_EQ(strcmp(test_str, ret_char), 0);
-        free((void*)ret_char);  // Free the string returned by get_value_by_index_string
+        free((void*)ret_char);  // Free the string returned by
+                                // get_value_by_index_string
 
         // Verify text data
         const common::String* text = result->get_value<common::String*>(3);
@@ -159,7 +160,8 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
         const char* ret_text =
             tsfile_result_set_get_value_by_index_string(result, 3);
         EXPECT_EQ(strcmp(test_text, ret_text), 0);
-        free((void*)ret_text);  // Free the string returned by get_value_by_index_string
+        free((void*)ret_text);  // Free the string returned by
+                                // get_value_by_index_string
 
         // Verify date data
         int32_t ret_date =
@@ -168,14 +170,13 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
 
         row_count++;
     }
-    void * res = result;
+    void* res = result;
 
     // Free the result set
     free_tsfile_result_set(&res);
 
     // Close and free the reader
     ASSERT_OK(tsfile_reader_close(reader), "close reader failed");
-
 }
 
 TEST_F(CWrapperTest, WriterFlushTabletAndReadData) {

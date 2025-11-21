@@ -291,8 +291,6 @@ ERRNO tsfile_reader_close(TsFileReader reader);
 Tablet tablet_new(char** column_name_list, TSDataType* data_types,
                   uint32_t column_num, uint32_t max_rows);
 
-
-
 /**
  * @brief Gets current row count in the Tablet.
  *
@@ -578,7 +576,7 @@ TableSchema* tsfile_reader_get_all_table_schemas(TsFileReader reader,
 
 // Close and free resource.
 void free_tablet(Tablet* tablet);
-void _free_tsfile_ts_record(TsRecord *record);
+void _free_tsfile_ts_record(TsRecord* record);
 void free_tsfile_result_set(ResultSet* result_set);
 void free_result_set_meta_data(ResultSetMetaData result_set_meta_data);
 void free_device_schema(DeviceSchema schema);
