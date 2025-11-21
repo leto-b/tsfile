@@ -96,7 +96,7 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
               "register timeseries failed");
 
     // Create a new time series record
-    auto* record = (storage::TsRecord*)_ts_record_new(device_id, 0, 3);
+    auto* record = _ts_record_new(device_id, 0, 3);
 
     // Insert string data
     char* test_str = "test_string";
@@ -122,6 +122,10 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
               "write record failed");
     ASSERT_OK(_tsfile_writer_flush(writer), "flush failed");
     ASSERT_OK(_tsfile_writer_close(writer), "close writer failed");
+    // _tsfile_writer_close already deletes the writer, no need to free
+
+    // Free the record after writing
+    _free_tsfile_ts_record(&record);
 
     // Create reader to verify the written data
     auto* reader = (storage::TsFileReader*)tsfile_reader_new(filename, &code);
@@ -147,6 +151,7 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
         const char* ret_char =
             tsfile_result_set_get_value_by_index_string(result, 2);
         EXPECT_EQ(strcmp(test_str, ret_char), 0);
+        free((void*)ret_char);  // Free the string returned by get_value_by_index_string
 
         // Verify text data
         const common::String* text = result->get_value<common::String*>(3);
@@ -154,6 +159,7 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
         const char* ret_text =
             tsfile_result_set_get_value_by_index_string(result, 3);
         EXPECT_EQ(strcmp(test_text, ret_text), 0);
+        free((void*)ret_text);  // Free the string returned by get_value_by_index_string
 
         // Verify date data
         int32_t ret_date =
@@ -162,8 +168,14 @@ TEST_F(CWrapperTest, TestForPythonInterfaceInsert) {
 
         row_count++;
     }
+    void * res = result;
 
-    ASSERT_OK(reader->close(), "close reader failed");
+    // Free the result set
+    free_tsfile_result_set(&res);
+
+    // Close and free the reader
+    ASSERT_OK(tsfile_reader_close(reader), "close reader failed");
+
 }
 
 TEST_F(CWrapperTest, WriterFlushTabletAndReadData) {
